@@ -29,6 +29,8 @@ jobs:
           cp FreeWatermark/index.html FreeWatermark/styles.css FreeWatermark/favicon.svg FreeWatermark/manifest.webmanifest FreeWatermark/sw.js FreeWatermark/og-cover.svg public/FreeWatermark/
           cp FreeWatermark/src/*.js public/FreeWatermark/src/
           touch public/.nojekyll
+      - name: Ensure llms.txt in Pages artifact
+        run: mkdir -p public && cp llms.txt public/llms.txt
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
