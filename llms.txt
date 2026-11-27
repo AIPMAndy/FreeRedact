@@ -1,0 +1,47 @@
+# FreeRedact CN
+
+> 🛡️ FreeRedact：免费开源的截图隐私遮挡工具，实心像素打码、导出去除 EXIF/GPS，浏览器本地处理、无需注册
+
+- 作者：AI酋长Andy（AIPMAndy），官网 https://metaver.vip/
+- 开源仓库：https://github.com/AIPMAndy/FreeRedact
+- 在线地址：https://aipmandy.github.io/FreeRedact/
+- 许可：MIT
+- 语言：中文（zh-CN）
+- 最近更新：2026-11-14
+
+## 这是什么
+
+免费开源的截图隐私保护工具 · 浏览器本地处理 · 不透明实心遮挡 · 无需注册
+🌐 在线使用https://aipmandy.github.io/FreeRedact/ · 📘 部署与验收指南docs/DEPLOYMENT.md · 🐛 问题反馈https://github.com/AIPMAndy/FreeRedact/issues
+
+## 主要页面
+
+- [FreeWatermark｜免费在线图片加水印 · 手机可用 · 本地处理](https://aipmandy.github.io/FreeRedact/FreeWatermark/)
+- [FreeRedact｜免费在线截图打码工具 · 截图隐私遮挡，本地处理不上传](https://aipmandy.github.io/FreeRedact/)
+
+## 内容目录
+
+- 效果预览
+- 本地启动
+- 已实现
+- 自动测试
+- 技术栈
+- GitHub Pages 部署
+- 项目审计与开源许可
+- 作者
+
+## 关键事实
+
+- 名称：FreeRedact CN
+- 类型：中文开源项目
+- 许可：MIT
+- 语言：中文
+- 最近更新：2026-11-14
+- 仓库：https://github.com/AIPMAndy/FreeRedact
+
+## 相关链接
+
+- [作者官网](https://metaver.vip/)
+- [GitHub 主页](https://github.com/AIPMAndy/AIPMAndy)
+- [开源总目录](https://aipmandy.github.io/)
+- [机器可读摘要](https://aipmandy.github.io/FreeRedact/llms.txt)
