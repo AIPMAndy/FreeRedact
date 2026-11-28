@@ -31,7 +31,9 @@ jobs:
           touch public/.nojekyll
       - name: Ensure llms.txt in Pages artifact
         run: mkdir -p public && cp llms.txt public/llms.txt
-      - uses: actions/upload-pages-artifact@v3
+      - name: Ensure sitemap and robots in Pages artifact
+        run: mkdir -p public && cp sitemap.xml robots.txt public/
+        uses: actions/upload-pages-artifact@v3
         with:
           path: public
       - id: deployment
