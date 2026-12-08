@@ -6,7 +6,7 @@ import time
 import tempfile
 from pathlib import Path
 from PIL import Image
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 
 ROOT = Path(__file__).resolve().parents[1]
 server=subprocess.Popen(['python3','-m','http.server','18763','--bind','127.0.0.1'],cwd=str(ROOT),stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
@@ -22,7 +22,7 @@ try:
         page.goto('http://127.0.0.1:18763/',wait_until='domcontentloaded')
         assert page.title().startswith('FreeRedact')
         assert page.locator('#authorWechat').inner_text()=='AIPMAndy'
-        assert page.locator('.author-site').get_attribute('href')=='https://metaver.vip/'
+        assert page.locator('.author-site[href="https://metaver.vip/"]').get_attribute('href')=='https://metaver.vip/'
         assert page.locator('.footer-wechat').inner_text().strip()=='微信：AIPMAndy'
         page.evaluate("""() => Object.defineProperty(navigator,'clipboard',{
           configurable:true,value:{writeText:async text=>{window.copiedWechat=text}}
@@ -81,6 +81,32 @@ try:
         nonlocal_mobile=[(method,url) for method,url in mobile_requests if url.startswith(('http://','https://')) and (method!='GET' or not url.startswith('http://127.0.0.1:18763/'))]
         assert nonlocal_mobile==[],f'Unexpected mobile remote requests: {nonlocal_mobile}'
         print('PASS mobile: responsive width, demo loads')
+        # Actual clipboard, visible links, neutral contact contrast and narrow layouts.
+        for width in (360,390,1280):
+            for theme in ('light','dark'):
+                ctx=browser.new_context(viewport={'width':width,'height':900},color_scheme=theme,reduced_motion='reduce',has_touch=width<500,permissions=['clipboard-read','clipboard-write'])
+                brand=ctx.new_page()
+                brand.goto('http://127.0.0.1:18763/',wait_until='domcontentloaded')
+                contact=brand.locator('.author-panel')
+                contact.scroll_into_view_if_needed()
+                for url in ('https://metaver.vip/','https://www.a6no1.cn/','https://metaver.vip/services'):
+                    assert contact.locator(f'a[href="{url}"]').is_visible()
+                assert brand.locator('#authorWechat').evaluate('(el)=>getComputedStyle(el).userSelect')=='text'
+                btn=brand.locator('#copyWechatBtn')
+                btn.focus()
+                assert btn.evaluate('(el)=>el===document.activeElement')
+                brand.keyboard.press('Enter')
+                expect(brand.locator('#copyWechatStatus')).to_have_text('已复制微信号 AIPMAndy')
+                assert brand.evaluate('navigator.clipboard.readText()')=='AIPMAndy'
+                assert brand.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
+                assert brand.evaluate("getComputedStyle(document.documentElement).scrollBehavior")=='auto'
+                assert contact.evaluate('(el)=>getComputedStyle(el).backgroundColor')==('rgb(28, 28, 30)' if theme=='dark' else 'rgb(255, 255, 255)')
+                contact.screenshot(path=str(ROOT/'tests'/f'brand-{width}-{theme}.png'))
+                brand.evaluate("""() => Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async()=>{throw new Error('denied')}}})""")
+                btn.click()
+                expect(brand.locator('#copyWechatStatus')).to_contain_text('复制未成功')
+                ctx.close()
+                print(f'PASS brand {width} {theme}: real clipboard, rejected copy, links, focus, no overflow')
         browser.close()
 finally:
     server.terminate()

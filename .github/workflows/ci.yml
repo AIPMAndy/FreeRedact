@@ -11,6 +11,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -30,3 +32,21 @@ jobs:
           python tests/mobile_touch_offline.py
           python tests/metadata_integrity.py
           python tests/browser_smoke.py
+          npm --prefix FreeWatermark test
+          mkdir -p FreeWatermark/docs
+          python FreeWatermark/tests/browser_smoke.py
+      - name: Capture before and after contact views
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          mkdir -p /tmp/brand-baseline
+          git archive "$BASE_SHA" | tar -x -C /tmp/brand-baseline
+          python tests/contact_comparison.py /tmp/brand-baseline
+      - name: Preserve candidate browser screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-screenshots
+          path: tests/*.png
+          if-no-files-found: warn
