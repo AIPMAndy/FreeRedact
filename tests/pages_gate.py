@@ -57,6 +57,18 @@ def check_bytes(base, destination, attempts):
     raise AssertionError("Release not yet available byte-for-byte")
 
 
+def check_entry_routes(base, destination):
+    # Directory entry URLs must match index.html, not merely its explicit path.
+    for route in ("", "FreeWatermark/"):
+        with urlopen(Request(urljoin(base, route), headers={"Cache-Control": "no-cache",
+                     "User-Agent": "FreeRedact-release-QA/1.0"}), timeout=15) as response:
+            assert response.status == 200, response.status
+            actual = response.read()
+        expected = (destination / route / "index.html").read_bytes()
+        assert actual == expected, f"Entry route mismatch: {route or '/'}"
+        print("ENTRY HTTP 200 SHA-256", hashlib.sha256(actual).hexdigest(), route or "/")
+
+
 @contextlib.contextmanager
 def local_server(destination):
     server = ThreadingHTTPServer(("127.0.0.1", 0), partial(SimpleHTTPRequestHandler, directory=str(destination)))
@@ -87,10 +99,28 @@ def browser_check(base, screenshots):
                     page = context.new_page()
                     errors = []
                     page.on("pageerror", lambda error: errors.append(str(error)))
-                    response = page.goto(urljoin(base, path), wait_until="domcontentloaded")
+                    # Wait for module scripts and initialization, then use the real
+                    # input method for this viewport. Never retry a failed user action.
+                    response = page.goto(urljoin(base, path), wait_until="networkidle")
                     assert response and response.status == 200
-                    page.locator(demo).click()
-                    expect(page.locator(canvas)).to_be_visible()
+                    demo_button = page.locator(demo)
+                    demo_button.scroll_into_view_if_needed()
+                    expect(demo_button).to_be_enabled()
+                    try:
+                        if width < 500:
+                            demo_button.tap()
+                        else:
+                            demo_button.click()
+                        expect(page.locator(canvas)).to_be_visible(timeout=15000)
+                        if name == "watermark":
+                            expect(page.locator("#fileCount")).to_have_text("已选择 1 张")
+                            expect(page.locator("#downloadBtn")).to_be_enabled()
+                    except Exception:
+                        page.screenshot(path=str(screenshots / f"FAILED-{name}-{width}-{theme}.png"), full_page=True)
+                        if name == "watermark":
+                            print("DEMO DIAGNOSTIC", page.locator("#imageMeta").inner_text(),
+                                  page.locator("#fileCount").inner_text(), errors, flush=True)
+                        raise
                     contact = page.locator(section)
                     contact.scroll_into_view_if_needed()
                     for link in LINKS:
@@ -131,8 +161,10 @@ def main():
     elif args.base:
         base = args.base.rstrip("/") + "/"
         check_bytes(base, args.directory, args.attempts)
+        check_entry_routes(base, args.directory)
         browser_check(base, args.screenshots)
         check_bytes(base, args.directory, 1)
+        check_entry_routes(base, args.directory)
     else:
         with local_server(args.directory) as base:
             check_bytes(base, args.directory, 1)
