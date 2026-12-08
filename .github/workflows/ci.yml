@@ -30,3 +30,10 @@ jobs:
           python tests/mobile_touch_offline.py
           python tests/metadata_integrity.py
           python tests/browser_smoke.py
+      - name: Preserve candidate browser screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-screenshots
+          path: tests/*.png
+          if-no-files-found: warn
