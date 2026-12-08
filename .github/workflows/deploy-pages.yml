@@ -21,18 +21,26 @@ jobs:
       - uses: actions/configure-pages@v5
         with:
           enablement: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
       - name: Assemble website
-        run: |
-          mkdir -p public
-          cp index.html app.js detector.js style.css favicon.svg og-cover.svg public/
-          mkdir -p public/FreeWatermark/src
-          cp FreeWatermark/index.html FreeWatermark/styles.css FreeWatermark/favicon.svg FreeWatermark/manifest.webmanifest FreeWatermark/sw.js FreeWatermark/og-cover.svg public/FreeWatermark/
-          cp FreeWatermark/src/*.js public/FreeWatermark/src/
-          touch public/.nojekyll
-      - name: Ensure llms.txt in Pages artifact
-        run: mkdir -p public && cp llms.txt robots.txt sitemap.xml public/
+        run: python tests/pages_gate.py assemble --directory public
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
       - id: deployment
         uses: actions/deploy-pages@v4
+      - name: Install browser QA dependencies
+        run: |
+          python -m pip install --disable-pip-version-check playwright
+          python -m playwright install --with-deps chromium
+      - name: Verify exact public assets and both user workflows
+        run: python tests/pages_gate.py verify --directory public --base https://aipmandy.github.io/FreeRedact/ --attempts 12
+      - name: Preserve public screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: public-browser-screenshots
+          path: tests/pages-qa/*.png
+          if-no-files-found: warn
