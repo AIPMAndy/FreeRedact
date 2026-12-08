@@ -30,7 +30,7 @@ jobs:
           cp FreeWatermark/src/*.js public/FreeWatermark/src/
           touch public/.nojekyll
       - name: Ensure llms.txt in Pages artifact
-        run: mkdir -p public && cp llms.txt public/llms.txt
+        run: mkdir -p public && cp llms.txt robots.txt sitemap.xml public/
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
