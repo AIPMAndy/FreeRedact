@@ -50,8 +50,8 @@
 ## 本地运行
 
 ```bash
-git clone https://github.com/AIPMAndy/FreeWatermark.git
-cd FreeWatermark
+git clone https://github.com/AIPMAndy/FreeRedact.git
+cd FreeRedact/FreeWatermark
 python3 -m http.server 8080
 ```
 
@@ -101,7 +101,9 @@ FreeWatermark/
 
 **AI 酋长 Andy** · 星觉科技。前腾讯、百度 AI 产品专家，前大模型公司 VP，专注 AI 产品化与业务增长。
 
-- 官网：[metaver.vip](https://metaver.vip/)
+- 个人官网：[metaver.vip](https://metaver.vip/)
+- 公司官网：[a6no1.cn](https://www.a6no1.cn/)
+- 咨询服务：[metaver.vip/services](https://metaver.vip/services)
 - GitHub：[AIPMAndy](https://github.com/AIPMAndy)
 - 微信：`AIPMAndy`（备注「FreeWatermark」）
 - 更多工具：[FreeRedact](https://github.com/AIPMAndy/FreeRedact) · [FreeCover](https://github.com/AIPMAndy/FreeCover) · [FreePhoto](https://github.com/AIPMAndy/FreePhoto)

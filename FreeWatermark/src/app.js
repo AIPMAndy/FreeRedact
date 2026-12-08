@@ -188,7 +188,7 @@ function bindEvents(){
   $('mobileExportBtn').addEventListener('click',()=>exportCurrent(false));
   $('shareBtn').addEventListener('click',()=>exportCurrent(true));
   $('batchBtn').addEventListener('click',exportBatch);
-  $('copyWechat').addEventListener('click',async()=>{try{await navigator.clipboard.writeText('AIPMAndy');toast('微信号 AIPMAndy 已复制')}catch{toast('微信号：AIPMAndy')}});
+  $('copyWechat').addEventListener('click',async()=>{const status=$('wechatStatus');try{await navigator.clipboard.writeText('AIPMAndy');status.textContent='微信号 AIPMAndy 已复制'}catch{status.textContent='复制未成功，请选中上方微信号手动复制。'}});
 }
 function moveMark(e){const r=preview.getBoundingClientRect();const x=clamp((e.clientX-r.left)/r.width,.02,.98),y=clamp((e.clientY-r.top)/r.height,.02,.98);updateSettings({x,y})}
 function canvasBlob(canvas,mime){return new Promise((resolve,reject)=>{try{canvas.toBlob(blob=>blob?resolve(blob):reject(Error('图片生成失败，设备内存可能不足')),mime,(mime==='image/jpeg'||mime==='image/webp') ? .92 : undefined)}catch(err){reject(err)}})}
