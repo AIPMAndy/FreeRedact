@@ -6,7 +6,7 @@ import time
 import tempfile
 from pathlib import Path
 from PIL import Image
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright, expect
 
 ROOT = Path(__file__).resolve().parents[1]
 server=subprocess.Popen(['python3','-m','http.server','18763','--bind','127.0.0.1'],cwd=str(ROOT),stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
@@ -96,7 +96,7 @@ try:
                 btn.focus()
                 assert btn.evaluate('(el)=>el===document.activeElement')
                 brand.keyboard.press('Enter')
-                brand.wait_for_function("document.querySelector('#copyWechatStatus').textContent.includes('已复制')")
+                expect(brand.locator('#copyWechatStatus')).to_have_text('已复制微信号 AIPMAndy')
                 assert brand.evaluate('navigator.clipboard.readText()')=='AIPMAndy'
                 assert brand.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
                 assert brand.evaluate("getComputedStyle(document.documentElement).scrollBehavior")=='auto'
@@ -104,7 +104,7 @@ try:
                 contact.screenshot(path=str(ROOT/'tests'/f'brand-{width}-{theme}.png'))
                 brand.evaluate("""() => Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async()=>{throw new Error('denied')}}})""")
                 btn.click()
-                brand.wait_for_function("document.querySelector('#copyWechatStatus').textContent.includes('复制未成功')")
+                expect(brand.locator('#copyWechatStatus')).to_contain_text('复制未成功')
                 ctx.close()
                 print(f'PASS brand {width} {theme}: real clipboard, rejected copy, links, focus, no overflow')
         browser.close()
