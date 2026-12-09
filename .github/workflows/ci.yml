@@ -35,6 +35,10 @@ jobs:
           npm --prefix FreeWatermark test
           mkdir -p FreeWatermark/docs
           python FreeWatermark/tests/browser_smoke.py
+      - name: Verify assembled release locally
+        run: |
+          python tests/pages_gate.py assemble --directory /tmp/freeredact-release
+          python tests/pages_gate.py verify --directory /tmp/freeredact-release
       - name: Capture before and after contact views
         if: github.event_name == 'pull_request'
         env:
@@ -48,5 +52,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: browser-screenshots
-          path: tests/*.png
+          path: |
+            tests/*.png
+            tests/pages-qa/*.png
           if-no-files-found: warn
