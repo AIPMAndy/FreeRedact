@@ -11,7 +11,7 @@ html=re.sub(r'<meta http-equiv="Content-Security-Policy"[^>]*>|<link rel="styles
 det=re.sub(r'^export ','',(P/'detector.js').read_text(),flags=re.M)
 js=det+'\n'+(P/'app.js').read_text().replace("import {boundBox, suggestFromDetections} from './detector.js';",'')
 def setup(b):
- p=b.new_page(viewport={'width':1440,'height':1000},bypass_csp=True)
+ p=b.new_page(locale='zh-CN',viewport={'width':1440,'height':1000},bypass_csp=True)
  p.set_content(html);p.add_style_tag(content=(P/'style.css').read_text());p.add_script_tag(content=js)
  p.locator('#demoBtn').click();p.locator('#canvas').scroll_into_view_if_needed();return p
 def mask(p):

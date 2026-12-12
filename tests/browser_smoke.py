@@ -14,7 +14,7 @@ time.sleep(.7)
 try:
     with sync_playwright() as p:
         browser=p.chromium.launch(**({'executable_path':os.environ['CHROMIUM_BIN']} if os.environ.get('CHROMIUM_BIN') else {}),headless=True,args=['--no-sandbox'])
-        page=browser.new_page(viewport={'width':1440,'height':1000},accept_downloads=True)
+        page=browser.new_page(locale='zh-CN',viewport={'width':1440,'height':1000},accept_downloads=True)
         errors=[]
         requests=[]
         page.on('pageerror',lambda err: errors.append(str(err)))
@@ -66,10 +66,12 @@ try:
         assert remote==[],f'Unexpected nonlocal/upload request during screenshot workflow: {remote}'
         print('PASS desktop: demo -> drag -> undo -> redo -> export; exported opaque pixels verified')
         # Check manual path on narrow screen.
-        phone=browser.new_page(viewport={'width':390,'height':844},device_scale_factor=1,has_touch=True,is_mobile=True)
+        phone=browser.new_page(locale='en-US',viewport={'width':390,'height':844},device_scale_factor=1,has_touch=True,is_mobile=True)
         mobile_requests=[]
         phone.on('request',lambda req: mobile_requests.append((req.method,req.url)))
         phone.goto('http://127.0.0.1:18763/',wait_until='domcontentloaded')
+        expect(phone.locator('html')).to_have_attribute('lang','en')
+        expect(phone.locator('#hero-title')).to_contain_text('Share the shot.')
         phone.locator('#demoBtn').click()
         assert phone.locator('#canvas').is_visible()
         phone.screenshot(path=str(ROOT/'tests'/'mobile.png'),full_page=True)
@@ -84,7 +86,7 @@ try:
         # Actual clipboard, visible links, neutral contact contrast and narrow layouts.
         for width in (360,390,1280):
             for theme in ('light','dark'):
-                ctx=browser.new_context(viewport={'width':width,'height':900},color_scheme=theme,reduced_motion='reduce',has_touch=width<500,permissions=['clipboard-read','clipboard-write'])
+                ctx=browser.new_context(locale='zh-CN',viewport={'width':width,'height':900},color_scheme=theme,reduced_motion='reduce',has_touch=width<500,permissions=['clipboard-read','clipboard-write'])
                 brand=ctx.new_page()
                 brand.goto('http://127.0.0.1:18763/',wait_until='domcontentloaded')
                 contact=brand.locator('.author-panel')

@@ -25,7 +25,7 @@ with host(Path(sys.argv[1])) as before, host(ROOT) as after, sync_playwright() a
         for width in (360,390,1280):
             for theme in ('light','dark'):
                 for version,origin in [('before',before),('after',after)]:
-                    ctx=browser.new_context(viewport={'width':width,'height':900},color_scheme=theme,reduced_motion='reduce',has_touch=width<500,permissions=['clipboard-read','clipboard-write'])
+                    ctx=browser.new_context(locale='zh-CN',viewport={'width':width,'height':900},color_scheme=theme,reduced_motion='reduce',has_touch=width<500,permissions=['clipboard-read','clipboard-write'])
                     page=ctx.new_page()
                     page.goto(origin+path,wait_until='domcontentloaded')
                     section=page.locator(selector)

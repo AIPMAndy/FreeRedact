@@ -31,7 +31,7 @@ def run():
         with sync_playwright() as pw:
             chromium_path='/usr/bin/chromium' if pathlib.Path('/usr/bin/chromium').exists() else None
             browser=pw.chromium.launch(headless=True,executable_path=chromium_path,args=['--no-sandbox'])
-            context=browser.new_context(viewport={'width':390,'height':844},device_scale_factor=2,is_mobile=True,has_touch=True,accept_downloads=True)
+            context=browser.new_context(locale='zh-CN',viewport={'width':390,'height':844},device_scale_factor=2,is_mobile=True,has_touch=True,accept_downloads=True)
             page=context.new_page()
             errors=[];requests=[]
             page.on('pageerror',lambda error:errors.append(str(error)))

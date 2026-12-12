@@ -16,7 +16,7 @@ ROOT_FILES = ("index.html", "app.js", "detector.js", "style.css", "favicon.svg",
               "og-cover.svg", "llms.txt", "robots.txt", "sitemap.xml")
 WATERMARK_FILES = ("index.html", "styles.css", "favicon.svg", "manifest.webmanifest",
                    "sw.js", "og-cover.svg")
-LINKS = ("https://metaver.vip/", "https://www.a6no1.cn/", "https://metaver.vip/services")
+LINKS = ("https://x.com/AIPMAndy", "https://metaver.vip/", "https://www.a6no1.cn/", "https://metaver.vip/services")
 
 
 def assemble(destination):
@@ -93,7 +93,7 @@ def browser_check(base, screenshots):
         for name, path, section, button, value, status, demo, canvas in pages:
             for width in (360, 390, 1280):
                 for theme in ("light", "dark"):
-                    context = browser.new_context(viewport={"width": width, "height": 900},
+                    context = browser.new_context(locale="zh-CN",viewport={"width": width, "height": 900},
                         color_scheme=theme, reduced_motion="reduce", has_touch=width < 500,
                         permissions=["clipboard-read", "clipboard-write"])
                     page = context.new_page()
