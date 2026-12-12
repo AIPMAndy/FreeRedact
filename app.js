@@ -100,6 +100,7 @@ function updateControls(){
   $('#scanBtn').disabled=!hasImage()||busy;
   $('#proofBtn').disabled=!boxes.length||busy;
   $('#regionCount').textContent=String(boxes.length);
+  $('#practiceMasks').hidden=!practice||!!boxes.length;
   const list=$('#regions');list.replaceChildren();
 
   boxes.forEach((box,i)=>{
@@ -165,7 +166,7 @@ function redo(){if(!future.length)return;editVersion++;history.push(cloneBoxes()
 $('#undoBtn').addEventListener('click',undo);$('#redoBtn').addEventListener('click',redo);
 $('#clearBtn').addEventListener('click',()=>{if(!boxes.length)return;snapshot();boxes=[];selected=-1;render();updateControls();notice(tx('已清除所有遮挡；请重新标注敏感区域。','Masks cleared. Cover private details again before saving.'));});
 document.addEventListener('keydown',event=>{
-  if($('#review').open)return;
+  if($('#review').open||$('#workBrief').open)return;
   const el=document.activeElement;if(el&&['INPUT','TEXTAREA'].includes(el.tagName))return;
   const mod=event.metaKey||event.ctrlKey;
   if(mod&&event.key.toLowerCase()==='z'){event.preventDefault();if(event.shiftKey)redo();else undo();}
@@ -173,7 +174,11 @@ document.addEventListener('keydown',event=>{
   if(event.key==='Escape'&&gesture){event.preventDefault();cancelGesture();}
 });
 function cleanupSuggestions(){suggestions=[];const node=$('#suggestions');if(node)node.remove();}
-function resetImage(width,height,name){imageVersion++;imageWidth=width;imageHeight=height;originalName=name||'screenshot';boxes=[];history=[];future=[];selected=-1;gesture=null;cleanupSuggestions();
+function resetImage(width,height,name){
+  handoff.reset();
+  $('#incoming').hidden=true;
+  practice=false;
+  imageVersion++;imageWidth=width;imageHeight=height;originalName=name||'screenshot';boxes=[];history=[];future=[];selected=-1;gesture=null;cleanupSuggestions();
   if(!$('#canvasWrap').contains($('#status'))) $('.actions').after($('#status'));
   $('#emptyState').hidden=true;$('#review').close();$('#canvasWrap').hidden=false;
   if($('#demoAgain')){
@@ -214,6 +219,144 @@ drop.addEventListener('drop',e=>{
 });
 document.addEventListener('paste',event=>{const item=[...event.clipboardData?.items||[]].find(i=>i.type.startsWith('image/'));if(item){event.preventDefault();openFile(item.getAsFile());}});
 
+
+// Optional handoff after a local result. No storage or remote event collector.
+function resultFlow(product) {
+  const node=id=>document.getElementById(id);
+  const receipt=node('nextStep'), brief=node('workBrief'), invite=node('incoming');
+  const fragment=location.hash.slice(1);
+  const shared=fragment.startsWith('try=');
+  const localURL=/^https?:$/.test(location.protocol)?new URL(location.pathname,location.origin):new URL(document.querySelector('link[rel=canonical]').href);
+  const ref=document.referrer;
+  const origin=shared?'shared':ref?(new URL(ref).origin===location.origin?'internal':'external'):'direct';
+  // No file information, free text, IDs, campaign parameters or raw URLs in events.
+  const track=event=>document.dispatchEvent(new CustomEvent('freekit:step',{detail:{product,event,source:origin}}));
+  const text=(id,value)=>{node(id).textContent=value};
+  let shown, invitation, recipe, serial=0;
+  function refresh(){
+    if(shown){
+      const [title,info]=shown();
+      text('resultTitle',title);
+      text('resultDetail',info);
+    }
+    if(invitation)text('incomingInfo',invitation());
+  }
+  function finish(render,code,query='',scroll=true){
+    ++serial;
+    invite.hidden=true;
+    shown=render;
+    localURL.search=query;
+    localURL.hash='try='+code;
+    recipe=localURL.href;
+    text('linkNotice','');
+    node('linkText').hidden=true;
+    receipt.hidden=false;
+    refresh();
+    if(scroll&&!brief.open)requestAnimationFrame(()=>{
+      const box=receipt.getBoundingClientRect();
+      if(box.bottom>innerHeight-72||box.top<4)receipt.scrollIntoView({block:'center',behavior:'instant'});
+    });
+  }
+  function reset(){
+    ++serial;
+    receipt.hidden=true;
+    shown=recipe=null;
+  }
+  function accept(info,action){
+    if(!shared)return;
+    invitation=info||(()=>tx('分享的设置已失效。你仍可以使用下面的工具。','These settings are unavailable. You can still use the tool below.'));
+    node('acceptRecipe').hidden=!action;
+    if(action)node('acceptRecipe').onclick=()=>{
+      if(action()===false)return;
+      track('shared_start');
+      invite.hidden=true;
+    };
+    node('dismissRecipe').onclick=()=>{invite.hidden=true};
+    invite.hidden=false;
+    refresh();
+  }
+  node('shareRecipe').onclick=async()=>{
+    const token=serial,url=recipe;
+    if(!url)return;
+    let ok=false;
+    try{await navigator.clipboard.writeText(url);ok=true}catch{}
+    if(token!==serial)return;
+    node('linkText').hidden=ok;
+    if(ok){
+      track('share_copied');
+      text('linkNotice',tx('链接已复制，不含原图或输入的文字。','Link copied without images or personal text.'));
+    }else{
+      node('linkText').value=url;
+      node('linkText').focus();
+      node('linkText').select();
+      text('linkNotice',tx('请手动复制下方链接。','Copy the link below manually.'));
+    }
+  };
+  const fields=['briefGoal','briefScale','briefWhen'].map(node);
+  function compose(){
+    const choices=fields.map(s=>s.selectedOptions[0].textContent);
+    const ready=fields.every(s=>s.value);
+    node('copyBrief').disabled=!ready;
+    node('draft').hidden=!ready;
+    node('draft').value=ready?tx(
+      `Andy 你好，我在使用 ${product}。想咨询${choices[0]}，目前${choices[1]}，计划${choices[2]}开始。请介绍适合的服务、交付范围和报价。`,
+      `Hi Andy, I use ${product}. I'd like help with ${choices[0]}. ${fields[1].value==='4'?"I'm preparing to publish for the first time.":'I publish '+choices[1]+'.'} I'd like to start ${choices[2]}. Could we discuss scope, deliverables and a quote?`
+    ):'';
+    text('briefStatus','');
+  }
+  fields.forEach(field=>field.addEventListener('change',compose));
+  node('openBrief').onclick=()=>{
+    if(brief.open)return;
+    compose();brief.showModal();track('brief_open');
+  };
+  node('closeBrief').onclick=()=>brief.close();
+  node('copyBrief').onclick=async()=>{
+    const draft=node('draft');
+    if(!draft.value)return;
+    try{
+      await navigator.clipboard.writeText(draft.value);
+      text('briefStatus',tx('需求已复制。请粘贴到官网咨询表单，或自行发送给 Andy。','Copied. Paste it into the consultation form or send it to Andy.'));
+      track('brief_copied');
+    }catch{
+      draft.focus();draft.select();
+      text('briefStatus',tx('请手动复制上方需求。','Copy the draft above manually.'));
+    }
+  };
+  node('consultLink').addEventListener('click',()=>track('consult_visit'));
+  document.addEventListener('languagechanged',()=>{refresh();text('linkNotice','');compose()});
+  // Changing a fragment must not overwrite an open project or replace a private image.
+  window.addEventListener('hashchange',()=>{
+    invite.hidden=true;
+    if(!location.hash.startsWith('#try='))return;
+    invitation=()=>tx('链接已更改。请在新标签页打开，当前编辑会保留。','The link changed. Open it in a new tab to keep this work intact.');
+    node('acceptRecipe').hidden=true;
+    invite.hidden=false;
+    refresh();
+  });
+  track('view');
+  return {accept,finish,reset,track,code:shared?fragment.slice(4):null};
+}
+
+
+const handoff=resultFlow('FreeRedact');
+
+let practice=false;
+$('#practiceMasks').addEventListener('click',()=>{
+  if(!practice||boxes.length||gesture||busy)return;
+  snapshot();
+  // These positions are defined only for the synthetic 960 × 610 ticket below.
+  boxes=[1,2,4].map(index=>({x:261,y:225+index*62-29,w:[0,179,262,0,295][index],h:38}));
+  selected=-1;render();updateControls();
+  notice(tx('示例的三行已遮挡。请放大复核，或撤销后自己试。','Three sample fields covered. Inspect the result or undo to practise.'));
+  $('#proofBtn').focus({preventScroll:true});
+});
+if(handoff.code==='ticket'){
+  handoff.accept(()=>tx('用虚构工单练习遮挡三处信息，无需提供自己的截图。','Practise covering three details on a fictional ticket. No screenshot needed.'),()=>{
+    if(hasImage())return false;
+    openExample();
+    $('#practiceMasks').focus();
+  });
+}else handoff.accept(null);
 // Generate demo with entirely fictional examples; no user's data is involved.
 function openExample(){
   ++loadRequest;
@@ -227,6 +370,9 @@ function openExample(){
   c.fillStyle='#f0f6ef';c.fillRect(105,510,747,1);
   c.fillStyle='#83978a';c.font='17px Arial';c.fillText(tx('演示数据均为虚构 · 拖框遮挡手机号、邮箱和密钥','Practice by covering the phone number, email and access code.'),107,538);
   source.width=d.width;source.height=d.height;source.getContext('2d',{alpha:false}).drawImage(d,0,0);resetImage(d.width,d.height,'freeredact-demo');
+  practice=true;
+  updateControls();
+  handoff.track('demo');
   notice(tx('已加载虚构示例图。试着遮挡手机号、邮箱和密钥。','Sample loaded. Try covering the phone number, email and access code.'),'success');
 }
 $('#demoBtn').addEventListener('click',openExample);
@@ -254,6 +400,12 @@ async function runExport(copy=false){
       if(exportVersion!==imageVersion||exportEditVersion!==editVersion){notice(tx('复制期间截图或遮挡已更改，剪贴板中可能是旧版本，请勿粘贴并重新复制。','The image changed. Your clipboard may be out of date. Copy the image again before pasting.'),'error');return;}
       notice(tx('安全图片已复制到剪贴板，请确认后再分享。','Image copied. Check it before sharing.'),'success');}
     else{const url=URL.createObjectURL(blob);const link=document.createElement('a');link.href=url;link.download='freeredact-safe.png';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);notice(tx('已生成全新的 PNG 图片。分享前请放大复查所有敏感区域。','PNG created. Zoom in to review before sharing.'),'success');}
+    const count=boxes.length;
+    handoff.track('export');
+    handoff.finish(()=>[
+      tx(`已生成 PNG · ${count} 处遮挡`,`PNG ready · ${count} ${count===1?'mask':'masks'}`),
+      tx('分享前请放大复核。练习链接仅打开虚构工单，不含你的截图。','Zoom in before sharing your image. The link opens a fictional ticket, never your screenshot.')
+    ],'ticket');
   }catch(err){notice(err.message||tx('导出失败，请重试。','Export failed. Please try again.'),'error');}finally{busy=false;updateControls();}
 }
 $('#downloadBtn').addEventListener('click',()=>runExport(false));$('#copyBtn').addEventListener('click',()=>runExport(true));

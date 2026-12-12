@@ -173,3 +173,47 @@ dialog::backdrop{background:#080e0acf}
  #privacy>div.hero-actions{display:flex}
  .author-panel{padding:15px 13px 32px}
 }
+
+/* The result stays outside the exported canvas. */
+#nextStep,#incoming,#workBrief{color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:14px;font-size:14px;line-height:1.5;min-width:0}
+#incoming,#nextStep{padding:14px 16px;margin:14px 0;scroll-margin-block:20px 98px}
+#incoming{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+#incoming strong{flex:1 1 160px}
+#nextStep .outcome{display:grid;gap:4px}
+#resultTitle{font-size:17px;letter-spacing:-.02em;text-wrap:balance}
+#resultDetail,#briefIntro,.briefTerms{font-size:14px;line-height:1.6;text-wrap:pretty;color:var(--ink);opacity:.84}
+.outActions{display:flex;align-items:center;gap:3px 16px;flex-wrap:wrap;margin-top:10px}
+.outActions button,.outActions a,#acceptRecipe{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:43px;font-weight:600;color:var(--ink);font-size:14px}
+#shareRecipe,#acceptRecipe,#copyBrief{background:var(--flow);color:var(--flowText);padding:0 13px;border-radius:var(--flowRadius,8px)}
+#shareRecipe:hover,#acceptRecipe:hover,#copyBrief:enabled:hover{box-shadow:inset 0 0 0 2px currentColor}
+#openBrief:hover{text-decoration:underline;text-underline-offset:4px}
+#dismissRecipe,#closeBrief{min-width:40px;min-height:40px;font-size:22px;color:var(--ink);border-radius:50%;line-height:1}
+#linkNotice:not(:empty),#briefStatus:not(:empty){margin-top:9px;overflow-wrap:anywhere}
+#workBrief{padding:18px 22px 24px;max-height:90vh;max-height:90dvh;width:min(490px,94vw);margin:auto;overflow-y:auto;overscroll-behavior:contain;box-shadow:0 20px 80px #0002}
+#workBrief::backdrop{background:#10182099}
+.briefHead,.briefPair{display:flex;justify-content:space-between;gap:12px;align-items:center}
+.briefHead b{font-size:13px;letter-spacing:.02em}
+#briefTitle{font-size:24px;letter-spacing:-.025em;line-height:1.25;margin:12px 0 8px;text-wrap:balance}
+#workBrief p{margin:12px 0}
+#workBrief label{display:grid;gap:5px;min-width:0;flex:1;font-weight:600;font-size:14px;margin-top:10px}
+#workBrief select,#draft,#linkText{min-width:0;max-width:100%;width:100%;min-height:44px;color:var(--ink);background:var(--page);border-radius:8px;border:1px solid var(--line);padding:9px 10px;font:inherit;font-weight:400}
+#draft,#linkText{margin-top:12px;resize:vertical}
+#workBrief .briefTerms{font-size:13px}
+#workBrief #consultLink{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:640px){
+ #workBrief{padding:12px 16px max(18px,env(safe-area-inset-bottom))}
+ #workBrief select,#workBrief textarea,#linkText{font-size:16px}
+ .briefPair{flex-wrap:wrap;gap:0 10px}
+ .briefPair label{flex-basis:160px!important}
+ #incoming,#nextStep{padding:12px}
+ .outActions{gap:4px 13px}
+}
+
+:root{--flow:#c1fc69;--flowText:#151918}
+#practiceMasks{font-size:14px;color:#142a1c;background:#ddffb0;border:1px solid #b2d77e;min-height:44px;width:100%;border-radius:7px;padding:7px 10px;margin:0 0 8px}
+#practiceMasks:hover{background:var(--lime)}
+#nextStep{border-radius:8px;background:#141917;color:#fafbf6;position:relative;padding:16px 20px;border-left:6px solid #c1fc69}
+#nextStep #openBrief,#nextStep #resultDetail{color:#f5f9ec}
+#nextStep #resultTitle{color:#d0ff92}
+#nextStep #linkText{color:var(--ink)}
+@media(min-width:1050px){#nextStep:not([hidden]){display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px}#nextStep .outActions{margin:0}#linkNotice,#linkText{grid-column:1/-1}}
