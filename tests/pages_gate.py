@@ -13,7 +13,7 @@ from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 ROOT_FILES = ("index.html", "app.js", "detector.js", "style.css", "favicon.svg",
-              "og-cover.svg", "llms.txt", "robots.txt", "sitemap.xml")
+              "og-cover.svg", "llms.txt", "robots.txt", "sitemap.xml", "site-analytics.js")
 WATERMARK_FILES = ("index.html", "styles.css", "favicon.svg", "manifest.webmanifest",
                    "sw.js", "og-cover.svg")
 LINKS = ("https://x.com/AIPMAndy", "https://metaver.vip/", "https://www.a6no1.cn/", "https://metaver.vip/services")
