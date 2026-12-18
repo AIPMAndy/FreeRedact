@@ -16,7 +16,7 @@ ROOT_FILES = ("index.html", "app.js", "detector.js", "style.css", "favicon.svg",
               "og-cover.svg", "llms.txt", "robots.txt", "sitemap.xml", "site-analytics.js")
 WATERMARK_FILES = ("index.html", "styles.css", "favicon.svg", "manifest.webmanifest",
                    "sw.js", "og-cover.svg")
-LINKS = ("https://x.com/AIPMAndy", "https://metaver.vip/", "https://www.a6no1.cn/", "https://metaver.vip/services")
+LINKS = ("https://x.com/AIPMAndy", "https://metaver.vip/", "https://www.a6no1.cn/", "https://a.a6no1.cn/", "https://game.a6no1.cn/", "https://metaver.vip/services")
 
 
 def assemble(destination):

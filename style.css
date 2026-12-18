@@ -217,3 +217,15 @@ dialog::backdrop{background:#080e0acf}
 #nextStep #resultTitle{color:#d0ff92}
 #nextStep #linkText{color:var(--ink)}
 @media(min-width:1050px){#nextStep:not([hidden]){display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px}#nextStep .outActions{margin:0}#linkNotice,#linkText{grid-column:1/-1}}
+
+/* 7-part SEO/GEO blocks */
+.rr-byline{margin:.4rem 0 .2rem;font-size:.88rem;color:#5b6475}
+.quick-answer{border:1px solid #d8ded6;border-radius:14px;padding:.85rem 1rem;margin:.9rem 0 1rem;background:#f7faf4;max-width:54rem}
+.quick-answer strong{display:block;font-size:.72rem;letter-spacing:.08em;color:#2e6b2f;margin-bottom:.35rem}
+.quick-answer p{margin:0;line-height:1.65;font-size:.95rem}
+#evidence{padding:2rem 0;border-top:1px solid #e2e7df}
+.evidence-table{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:.8rem}
+.evidence-table th,.evidence-table td{text-align:left;vertical-align:top;padding:.55rem .6rem;border-bottom:1px solid #e2e7df}
+.evidence-table th{width:26%;font-weight:600}
+.rr-bio{margin:.8rem 0 0;color:#5b6475;font-size:.9rem;line-height:1.6}
+@media(max-width:600px){.evidence-table th{width:34%}}
