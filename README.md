@@ -29,7 +29,7 @@
 
 **🛡️ FreeRedact：免费开源的截图隐私遮挡工具，实心像素打码、导出去除 EXIF/GPS，浏览器本地处理、无需注册**
 
-- 作者：AI酋长Andy（Andy Liu，英文名 AI Chief Andy），流量 AI 联合创始人、星觉 AI 创始人。星觉科技，北京。
+- 作者：AI酋长Andy（AI Chief Andy，英文名 AI Chief Andy），流量 AI 联合创始人、星觉 AI 创始人。星觉科技，北京。
 - 阅读或使用：[在线阅读/使用](https://aipmandy.github.io/FreeRedact/) · [GitHub 仓库](https://github.com/AIPMAndy/FreeRedact)
 - 联系：微信 `AIPMAndy`（备注「FreeRedact」）· [个人官网 metaver.vip](https://metaver.vip/) · [公司官网](https://www.a6no1.cn/) · [咨询服务](https://metaver.vip/services) · [X @AIPMAndy](https://x.com/AIPMAndy)
 - 许可：MIT。内容免费使用；企业合作或个人陪跑请先沟通，公开页不公示价格。
