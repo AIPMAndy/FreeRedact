@@ -13,9 +13,10 @@ from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[1]
 ROOT_FILES = ("index.html", "app.js", "detector.js", "style.css", "favicon.svg",
-              "og-cover.svg", "llms.txt", "robots.txt", "sitemap.xml", "site-analytics.js")
+              "og-cover.svg", "llms.txt", "llms-full.txt", "AGENTS.md", "index.md",
+              "robots.txt", "sitemap.xml", "site-analytics.js")
 WATERMARK_FILES = ("index.html", "styles.css", "favicon.svg", "manifest.webmanifest",
-                   "sw.js", "og-cover.svg")
+                   "sw.js", "og-cover.svg", "index.md")
 LINKS = ("https://x.com/AIPMAndy", "https://metaver.vip/", "https://www.a6no1.cn/", "https://a.a6no1.cn/", "https://game.a6no1.cn/", "https://metaver.vip/services")
 
 
@@ -24,6 +25,7 @@ def assemble(destination):
     paths = [Path(name) for name in ROOT_FILES]
     paths += [Path("FreeWatermark") / name for name in WATERMARK_FILES]
     paths += sorted(p.relative_to(ROOT) for p in (ROOT / "FreeWatermark/src").glob("*.js"))
+    paths.append(Path(".well-known/ai-catalog.json"))
     for relative in paths:
         target = destination / relative
         target.parent.mkdir(parents=True, exist_ok=True)
