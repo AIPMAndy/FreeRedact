@@ -1,0 +1,65 @@
+{
+  "specVersion": "1.0",
+  "host": {
+    "displayName": "FreeRedact · 截图隐私遮挡",
+    "identifier": "aipmandy.github.io/FreeRedact"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:freeredact:docs:llms",
+      "displayName": "FreeRedact · llms.txt",
+      "type": "text/markdown",
+      "url": "https://aipmandy.github.io/FreeRedact/llms.txt",
+      "description": "Curated index of FreeRedact facts, features and limits."
+    },
+    {
+      "identifier": "urn:air:freeredact:docs:llms-full",
+      "displayName": "FreeRedact · llms-full.txt",
+      "type": "text/markdown",
+      "url": "https://aipmandy.github.io/FreeRedact/llms-full.txt",
+      "description": "Full Markdown mirror of FreeRedact."
+    },
+    {
+      "identifier": "urn:air:freeredact:docs:agents",
+      "displayName": "FreeRedact · AGENTS.md",
+      "type": "text/markdown",
+      "url": "https://aipmandy.github.io/FreeRedact/AGENTS.md",
+      "description": "Agent guide for FreeRedact: redaction workflow, privacy and limits."
+    },
+    {
+      "identifier": "urn:air:freeredact:web:home",
+      "displayName": "FreeRedact homepage",
+      "type": "text/html",
+      "url": "https://aipmandy.github.io/FreeRedact/",
+      "description": "Free browser screenshot redactor: solid masks, local PNG export, no upload."
+    },
+    {
+      "identifier": "urn:air:freeredact:md:home",
+      "displayName": "FreeRedact Markdown mirror",
+      "type": "text/markdown",
+      "url": "https://aipmandy.github.io/FreeRedact/index.md",
+      "description": "Markdown mirror of the FreeRedact homepage."
+    },
+    {
+      "identifier": "urn:air:freeredact:web:watermark",
+      "displayName": "FreeWatermark page",
+      "type": "text/html",
+      "url": "https://aipmandy.github.io/FreeRedact/FreeWatermark/",
+      "description": "Free watermark tool for photos and screenshots."
+    },
+    {
+      "identifier": "urn:air:freeredact:md:watermark",
+      "displayName": "FreeWatermark Markdown mirror",
+      "type": "text/markdown",
+      "url": "https://aipmandy.github.io/FreeRedact/FreeWatermark/index.md",
+      "description": "Markdown mirror of the FreeWatermark page."
+    },
+    {
+      "identifier": "urn:air:freeredact:docs:sitemap",
+      "displayName": "FreeRedact sitemap",
+      "type": "application/xml",
+      "url": "https://aipmandy.github.io/FreeRedact/sitemap.xml",
+      "description": "Indexable FreeRedact URLs."
+    }
+  ]
+}

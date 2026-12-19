@@ -45,3 +45,10 @@
 - [GitHub 主页](https://github.com/AIPMAndy/AIPMAndy)
 - [开源总目录](https://aipmandy.github.io/)
 - [机器可读摘要](https://aipmandy.github.io/FreeRedact/llms.txt)
+
+## Discovery / Agent resources
+- AI Catalog: https://aipmandy.github.io/FreeRedact/.well-known/ai-catalog.json
+- AGENTS.md: https://aipmandy.github.io/FreeRedact/AGENTS.md
+- llms-full.txt: https://aipmandy.github.io/FreeRedact/llms-full.txt
+- Markdown mirrors: https://aipmandy.github.io/FreeRedact/index.md · https://aipmandy.github.io/FreeRedact/FreeWatermark/index.md
+- Sitemap: https://aipmandy.github.io/FreeRedact/sitemap.xml
